@@ -45,6 +45,23 @@ enum UserRol {
 
   bool get canManageLabor => this == UserRol.superAdmin;
 
+  bool get canAssignSuperAdmin => this == UserRol.superAdmin;
+
+  bool get canManagePersonnel => isStaff;
+
+  bool canEditProfile(UserRol targetRol) {
+    if (!canManagePersonnel) return false;
+    if (targetRol == UserRol.superAdmin && !canAssignSuperAdmin) {
+      return false;
+    }
+    return true;
+  }
+
+  List<UserRol> get assignableRoles => [
+        for (final rol in UserRol.values)
+          if (rol != UserRol.superAdmin || canAssignSuperAdmin) rol,
+      ];
+
   bool get canSkipGeofence => isStaff;
 
   bool get canScanQr => isStaff;

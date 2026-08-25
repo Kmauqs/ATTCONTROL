@@ -40,7 +40,27 @@ Deno.serve(async (req: Request) => {
     const rol = String(body.rol ?? 'empleado');
     if (!documento) return json({ error: 'Documento requerido' }, 400);
     if (rol === 'super_admin' && actor.rol !== 'super_admin') {
-      return json({ error: 'Solo Super Admin puede asignar ese rol' }, 403);
+      return json({
+        error: 'Un supervisor no puede asignar Super Admin a nadie',
+      }, 403);
+    }
+
+    if (existingId) {
+      const { data: existingProfile } = await admin
+        .from('profiles')
+        .select('rol')
+        .eq('id', existingId)
+        .maybeSingle();
+      if (actor.rol === 'supervisor' && existingProfile?.rol === 'super_admin') {
+        return json({ error: 'Un supervisor no puede modificar un Super Admin' }, 403);
+      }
+      if (
+        actor.rol === 'supervisor' &&
+        existingId === userData.user.id &&
+        rol !== 'supervisor'
+      ) {
+        return json({ error: 'No puedes cambiar tu propio rol' }, 403);
+      }
     }
 
     const profilePayload = {

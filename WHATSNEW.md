@@ -4,6 +4,13 @@ Este archivo resume, en lenguaje sencillo, lo que cambió en cada versión. La v
 
 ---
 
+## Versión 1.4.1 (25 de agosto de 2026)
+
+- El supervisor de campo puede agregar y editar personal (empleado, asesor, contratista u otro supervisor).
+- Un supervisor no puede crear ni editar fichas de Super Admin ni asignar ese rol a nadie, incluido él mismo.
+
+---
+
 ## Versión 1.4.0 (21 de agosto de 2026)
 
 - Después de entrar, la sesión se mantiene abierta 7 días. No hay que volver a escribir la contraseña cada vez que se abre la aplicación (salvo que haya salido o hayan pasado esos 7 días).

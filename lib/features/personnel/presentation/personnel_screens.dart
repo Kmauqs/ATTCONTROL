@@ -20,6 +20,7 @@ class PersonnelListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final actor = ref.watch(authControllerProvider).profile;
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/personnel/new'),
@@ -53,13 +54,28 @@ class PersonnelListScreen extends ConsumerWidget {
                 );
               }
               final p = list[i - 1];
+              final canEdit = actor != null && actor.rol.canEditProfile(p.rol);
               return Card(
                 child: ListTile(
                   leading: ProfilePhoto(profile: p, radius: 22),
                   title: Text(p.fullName),
                   subtitle: Text('${p.documento} · ${p.rol.label}'),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/personnel/${p.id}'),
+                  trailing: Icon(
+                    canEdit ? Icons.chevron_right : Icons.lock_outline,
+                  ),
+                  onTap: () {
+                    if (!canEdit) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Solo un administrador puede editar esta ficha',
+                          ),
+                        ),
+                      );
+                      return;
+                    }
+                    context.push('/personnel/${p.id}');
+                  },
                 ),
               );
             },
@@ -116,6 +132,18 @@ class _PersonnelFormScreenState extends ConsumerState<PersonnelFormScreen> {
     final list = await ref.read(appRepositoryProvider).listPersonnel();
     final p = list.where((e) => e.id == widget.id).firstOrNull;
     if (p == null) return;
+    if (!actor.rol.canEditProfile(p.rol)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Solo un administrador puede editar esta ficha'),
+          ),
+        );
+        Navigator.of(context).pop();
+      });
+      return;
+    }
     _existing = p;
     _documento.text = p.documento;
     _nombre.text = p.nombre;
@@ -145,8 +173,41 @@ class _PersonnelFormScreenState extends ConsumerState<PersonnelFormScreen> {
     super.dispose();
   }
 
+  bool get _lockRol {
+    final actor = ref.read(authControllerProvider).profile;
+    if (actor == null) return true;
+    if (actor.rol == UserRol.supervisor && _existing?.id == actor.id) {
+      return true;
+    }
+    return false;
+  }
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
+    final actor = ref.read(authControllerProvider).profile;
+    if (actor == null || !actor.rol.canManagePersonnel) return;
+    if (_existing != null && !actor.rol.canEditProfile(_existing!.rol)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Solo un administrador puede editar esta ficha'),
+        ),
+      );
+      return;
+    }
+    if (!actor.rol.canAssignSuperAdmin && _rol == UserRol.superAdmin) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Un supervisor no puede asignar Super Admin a nadie'),
+        ),
+      );
+      return;
+    }
+    if (_lockRol && _rol != actor.rol) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No puedes cambiar tu propio rol')),
+      );
+      return;
+    }
     final profile = UserProfile(
       id: _existing?.id ?? '',
       documento: _documento.text.trim(),
@@ -208,14 +269,20 @@ class _PersonnelFormScreenState extends ConsumerState<PersonnelFormScreen> {
 
   List<UserRol> _rolesForActor() {
     final actor = ref.read(authControllerProvider).profile;
-    return UserRol.values.where((r) {
-      if (r != UserRol.superAdmin) return true;
-      return actor?.rol == UserRol.superAdmin || _rol == UserRol.superAdmin;
-    }).toList();
+    return actor?.rol.assignableRoles ?? const [UserRol.empleado];
   }
 
   Future<void> _delete() async {
     if (_existing == null) return;
+    final actor = ref.read(authControllerProvider).profile;
+    if (actor == null || !actor.rol.canEditProfile(_existing!.rol)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Solo un administrador puede editar esta ficha'),
+        ),
+      );
+      return;
+    }
     await ref.read(appRepositoryProvider).deletePersonnel(_existing!.id);
     if (mounted) Navigator.pop(context);
   }
@@ -226,7 +293,10 @@ class _PersonnelFormScreenState extends ConsumerState<PersonnelFormScreen> {
       appBar: AppBar(
         title: Text(_existing == null ? 'Nuevo personal' : 'Editar personal'),
         actions: [
-          if (_existing != null)
+          if (_existing != null &&
+              (ref.watch(authControllerProvider).profile?.rol
+                      .canEditProfile(_existing!.rol) ??
+                  false))
             IconButton(
               onPressed: _delete,
               icon: const Icon(Icons.delete_outline),
@@ -279,12 +349,19 @@ class _PersonnelFormScreenState extends ConsumerState<PersonnelFormScreen> {
             ),
             const SizedBox(height: 8),
             DropdownButtonFormField<UserRol>(
-              initialValue: _rol,
-              decoration: const InputDecoration(labelText: 'Rol'),
+              initialValue: _rolesForActor().contains(_rol) ? _rol : null,
+              decoration: InputDecoration(
+                labelText: 'Rol',
+                helperText: _lockRol
+                    ? 'No puedes cambiar tu propio rol'
+                    : null,
+              ),
               items: _rolesForActor()
                   .map((r) => DropdownMenuItem(value: r, child: Text(r.label)))
                   .toList(),
-              onChanged: (v) => setState(() => _rol = v ?? _rol),
+              onChanged: _lockRol
+                  ? null
+                  : (v) => setState(() => _rol = v ?? _rol),
             ),
             SwitchListTile(
               title: const Text('Activo'),

@@ -19,7 +19,7 @@ No todas las personas ven lo mismo:
 
 - **Empleado:** marca su asistencia, consulta sus horas y puede pedir permisos o vacaciones.
 - **Asesor y contratista:** marcan su asistencia y consultan sus horas. No piden permisos por esta aplicación.
-- **Supervisor de campo:** además puede ver al equipo, escanear el código del carnet para marcar a otra persona, gestionar personal, cargar foto y carnet digital, registrar sitios de trabajo, revisar permisos y generar reportes. Puede fichar su propia asistencia aunque no esté en un sitio autorizado.
+- **Supervisor de campo:** además puede ver al equipo, escanear el código del carnet para marcar a otra persona, agregar y editar personal (empleado, asesor, contratista u otro supervisor), cargar foto y carnet digital, registrar sitios de trabajo, revisar permisos y generar reportes. No puede crear ni editar fichas de Super Admin ni asignar ese rol a nadie, incluido él mismo. Puede fichar su propia asistencia aunque no esté en un sitio autorizado.
 - **Administrador (Super Admin):** tiene lo anterior y además puede cambiar horarios, recargos y el calendario laboral, crear cuadrillas y departamentos, y registrar localizaciones. Tampoco necesita estar en un sitio autorizado para marcar su asistencia.
 
 ## Cómo entrar
@@ -41,7 +41,7 @@ Los supervisores también pueden leer el código QR del carnet. Ese código debe
 
 ## Equipo y personal
 
-Los supervisores ven el estado del día (presente, ausente o tarde) y pueden crear o editar fichas: documento, nombre, cargo, correo, RH, EPS, ARL, rol, foto y carnet digital en PDF. Al crear a alguien nuevo hay que definirle una contraseña de al menos ocho caracteres.
+Los supervisores ven el estado del día (presente, ausente o tarde) y pueden crear o editar fichas: documento, nombre, cargo, correo, RH, EPS, ARL, rol, foto y carnet digital en PDF. Al crear a alguien nuevo hay que definirle una contraseña de al menos ocho caracteres. Un supervisor no puede abrir ni cambiar una ficha de Super Admin, ni asignar ese rol.
 
 En **Personal** o en **Ajustes** se agregan las localizaciones (oficinas o proyecto): nombre, dirección, coordenadas GPS, cliente y contrato (estos dos últimos son opcionales). Quien no sea supervisor ni administrador debe estar dentro del radio de alguno de esos puntos para fichar.
 
@@ -59,4 +59,4 @@ Cada persona puede ver su foto y abrir su carnet digital desde **Inicio** o toca
 
 La versión aparece debajo del logo al iniciar sesión y también al tocar el nombre **ATTCONTROL** en la barra superior. El detalle de cada versión está en el archivo `WHATSNEW.md`.
 
-La versión actual es **1.4.0**.
+La versión actual es **1.4.1**.

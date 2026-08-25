@@ -143,6 +143,25 @@ void main() {
     );
   });
 
+  test('supervisor gestiona personal salvo Super Admin', () {
+    expect(UserRol.supervisor.canManagePersonnel, isTrue);
+    expect(UserRol.supervisor.canAssignSuperAdmin, isFalse);
+    expect(UserRol.supervisor.canEditProfile(UserRol.empleado), isTrue);
+    expect(UserRol.supervisor.canEditProfile(UserRol.supervisor), isTrue);
+    expect(UserRol.supervisor.canEditProfile(UserRol.superAdmin), isFalse);
+    expect(
+      UserRol.supervisor.assignableRoles,
+      isNot(contains(UserRol.superAdmin)),
+    );
+    expect(UserRol.superAdmin.canAssignSuperAdmin, isTrue);
+    expect(UserRol.superAdmin.canEditProfile(UserRol.superAdmin), isTrue);
+    expect(
+      UserRol.superAdmin.assignableRoles,
+      contains(UserRol.superAdmin),
+    );
+    expect(UserRol.empleado.canManagePersonnel, isFalse);
+  });
+
   test('sesión válida durante 7 días', () {
     final start = DateTime.utc(2026, 8, 21, 12);
     expect(sessionStillValid(start, start.add(const Duration(days: 6))), isTrue);
