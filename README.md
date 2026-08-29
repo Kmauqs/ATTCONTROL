@@ -59,4 +59,4 @@ Cada persona puede ver su foto y abrir su carnet digital desde **Inicio** o toca
 
 La versión aparece debajo del logo al iniciar sesión y también al tocar el nombre **ATTCONTROL** en la barra superior. El detalle de cada versión está en el archivo `WHATSNEW.md`.
 
-La versión actual es **1.4.1**.
+La versión actual es **1.4.2**.
