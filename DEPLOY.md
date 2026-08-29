@@ -7,7 +7,7 @@ ATTCONTROL no se publica en un sitio web. Tiene dos partes:
 1. **La nube (Supabase):** cuentas, fichajes, personal, sitios, fotos y carnets.
 2. **La aplicación (Flutter):** se instala en Android y, si hay Mac, en iOS.
 
-La versión actual de la app es **1.4.1** (`1.4.1+6` en `pubspec.yaml`).
+La versión actual de la app es **1.4.2** (`1.4.2+7` en `pubspec.yaml`).
 
 ---
 
@@ -19,6 +19,7 @@ Nunca subas claves ni archivos de entorno. En especial:
 - `.env` o `.env.seed` (los usa el script de carga inicial)
 - `SUPABASE_SERVICE_ROLE_KEY` (solo para servidor o scripts; **nunca** en Flutter)
 - logs de crash de Android (`android/hs_err_pid*.log`, `android/replay_pid*.log`, `android/.kotlin/errors/`)
+- `android/key.properties` y `android/*.jks` (clave de firma del APK; sin eso no se pueden publicar actualizaciones)
 
 En la app solo van la URL del proyecto y la clave **anon** / **publishable**. Esa clave es pública a propósito: la seguridad la dan las reglas de la base de datos.
 
@@ -128,15 +129,36 @@ flutter devices
 flutter run -d ID_DEL_TELEFONO
 ```
 
-Para generar un APK de prueba:
+Paquete de la app: `com.attcontrol.attcontrol`.
+
+### Firma del APK (obligatoria para Huawei y para repartir)
+
+El APK que se instala en los teléfonos **no** debe ir con la clave de depuración. En este PC la clave de publicación vive en:
+
+- `android/attcontrol-release.jks`
+- `android/key.properties`
+
+Esos archivos no van a GitHub. Haz una copia de seguridad de ambos: si se pierden, los teléfonos no podrán actualizar ATTCONTROL sin desinstalarla.
+
+Plantilla: `android/key.properties.example`.
+
+### Generar el APK para instalar
+
+```powershell
+flutter build apk --release
+```
+
+El archivo queda en `build\app\outputs\flutter-apk\app-release.apk`. Cópialo a `APK\v1.4.2\` (o la carpeta de esa versión) con un nombre claro, por ejemplo `ATTCONTROL-v142-release.apk`.
+
+Si en el teléfono ya había una versión firmada con la clave de prueba (debug), hay que **desinstalarla** antes. Huawei, además, necesita “Instalar apps externas” / fuentes desconocidas.
+
+Para probar en el cable (no para repartir):
 
 ```powershell
 flutter build apk --debug
 ```
 
-El archivo queda en `build\app\outputs\flutter-apk\app-debug.apk`.
-
-Paquete de la app: `com.attcontrol.attcontrol`.
+El APK de depuración queda en `build\app\outputs\flutter-apk\app-debug.apk`.
 
 ### Si la compilación se queda sin memoria
 
@@ -154,8 +176,6 @@ flutter run
 Cierra otras apps pesadas (navegador con muchas pestañas, otro Android Studio, etc.) antes de volver a compilar.
 
 El aviso de *Kotlin Gradle Plugin (KGP)* de `file_picker`, `mobile_scanner` o `package_info_plus` es informativo: no detiene la compilación.
-
-El APK de depuración se firma con la clave de debug. Para Play Store haría falta una clave de publicación propia y `flutter build appbundle`.
 
 ---
 

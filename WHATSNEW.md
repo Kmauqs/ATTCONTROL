@@ -4,6 +4,13 @@ Este archivo resume, en lenguaje sencillo, lo que cambió en cada versión. La v
 
 ---
 
+## Versión 1.4.2 (29 de agosto de 2026)
+
+- El APK de instalación se firma como aplicación de publicación (ya no con la clave de prueba) y empaqueta las librerías de forma compatible con teléfonos Huawei/EMUI, como el Nova 5T.
+- Si en el teléfono ya estaba una versión anterior de prueba, hay que desinstalarla antes de instalar esta.
+
+---
+
 ## Versión 1.4.1 (25 de agosto de 2026)
 
 - El supervisor de campo puede agregar y editar personal (empleado, asesor, contratista u otro supervisor).

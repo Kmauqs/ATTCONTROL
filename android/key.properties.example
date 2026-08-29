@@ -1,0 +1,4 @@
+storePassword=cambia_esta_clave
+keyPassword=cambia_esta_clave
+keyAlias=attcontrol
+storeFile=attcontrol-release.jks
